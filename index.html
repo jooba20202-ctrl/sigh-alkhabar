@@ -3,13 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>صِغ الخبر</title>
 
 <style>
-*{
-  box-sizing:border-box;
-}
+*{box-sizing:border-box}
 
 body{
   margin:0;
@@ -57,13 +54,13 @@ label{
 
 textarea{
   width:100%;
-  min-height:180px;
+  min-height:190px;
   resize:vertical;
   border:1px solid #cbd5e1;
   border-radius:14px;
   padding:15px;
   font-size:17px;
-  line-height:1.7;
+  line-height:1.8;
   outline:none;
 }
 
@@ -82,7 +79,7 @@ textarea:focus{
   border:1px solid #cbd5e1;
   background:white;
   color:#0f172a;
-  padding:12px;
+  padding:13px;
   border-radius:12px;
   cursor:pointer;
   font-size:15px;
@@ -106,8 +103,8 @@ textarea:focus{
   cursor:pointer;
 }
 
-.main:hover{
-  opacity:.9;
+.main:disabled{
+  opacity:.6;
 }
 
 .result{
@@ -122,7 +119,8 @@ textarea:focus{
   border-radius:13px;
   padding:15px;
   margin-top:10px;
-  line-height:1.9;
+  line-height:2;
+  white-space:pre-line;
 }
 
 .box h3{
@@ -144,6 +142,22 @@ textarea:focus{
   color:#0f172a;
   font-weight:bold;
   cursor:pointer;
+}
+
+.loading{
+  display:none;
+  text-align:center;
+  margin-top:15px;
+  color:#475569;
+}
+
+.error{
+  display:none;
+  background:#fee2e2;
+  color:#991b1b;
+  padding:12px;
+  border-radius:10px;
+  margin-top:15px;
 }
 
 footer{
@@ -195,19 +209,20 @@ placeholder="اكتب المعلومات كما هي، حتى لو كانت غي
 
 </div>
 
-<button class="main" onclick="createNews()">
+<button class="main" id="mainButton" onclick="createNews()">
 ✨ صياغة الخبر
 </button>
+
+<div class="loading" id="loading">
+⏳ جاري صياغة الخبر...
+</div>
+
+<div class="error" id="error"></div>
 
 <div class="result" id="result">
 
 <div class="box">
-<h3>📌 العنوان</h3>
-<div id="newsTitle"></div>
-</div>
-
-<div class="box">
-<h3>📰 نص الخبر</h3>
+<h3>📌 النتيجة</h3>
 <div id="newsText"></div>
 </div>
 
@@ -248,7 +263,7 @@ function selectType(button,type){
   button.classList.add("active");
 }
 
-function createNews(){
+async function createNews(){
 
   const input =
     document.getElementById("inputText").value.trim();
@@ -258,80 +273,70 @@ function createNews(){
     return;
   }
 
-  let title = "تفاصيل جديدة حول الواقعة";
+  const button =
+    document.getElementById("mainButton");
 
-  if(input.includes("حادث")){
-    title = "حادث سير في أجدابيا دون تسجيل إصابات";
+  const loading =
+    document.getElementById("loading");
+
+  const error =
+    document.getElementById("error");
+
+  const result =
+    document.getElementById("result");
+
+  button.disabled = true;
+  loading.style.display = "block";
+  error.style.display = "none";
+  result.style.display = "none";
+
+  try{
+
+    const response = await fetch("/api/rewrite",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        text:input,
+        type:selectedType
+      })
+    });
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(
+        data.error || "حدث خطأ أثناء صياغة الخبر"
+      );
+    }
+
+    document.getElementById("newsText").textContent =
+      data.result;
+
+    result.style.display = "block";
+
+  }catch(err){
+
+    error.textContent =
+      "❌ " + err.message;
+
+    error.style.display = "block";
+
+  }finally{
+
+    button.disabled = false;
+    loading.style.display = "none";
+
   }
-  else if(input.includes("حريق")){
-    title = "حريق يستدعي تدخل الجهات المختصة";
-  }
-  else if(input.includes("افتتاح")){
-    title = "افتتاح جديد في المدينة";
-  }
-  else if(input.includes("اجتماع")){
-    title = "اجتماع لمناقشة عدد من الملفات";
-  }
-  else if(input.includes("ضبط")){
-    title = "الجهات المختصة تضبط واقعة جديدة";
-  }
-  else if(input.includes("وفاة")){
-    title = "وفاة في حادث مؤسف";
-  }
-
-  let text = "";
-
-  if(selectedType === "خبر عاجل"){
-
-    title = "🚨 عاجل | " + title;
-
-    text =
-      "أفادت المعلومات الأولية بوقوع الواقعة التالية:\n\n" +
-      input;
-
-  }
-
-  else if(selectedType === "منشور فيسبوك"){
-
-    text =
-      "📰 " + title + "\n\n" +
-      input +
-      "\n\n#أجدابيا #أخبار_أجدابيا";
-
-  }
-
-  else if(selectedType === "مختصر"){
-
-    text = input;
-
-  }
-
-  else{
-
-    text =
-      "أفادت المعلومات الواردة بخصوص الواقعة التالية:\n\n" +
-      input +
-      "\n\nوتأتي هذه التفاصيل في إطار متابعة مستجدات الأحداث.";
-
-  }
-
-  document.getElementById("newsTitle").textContent = title;
-  document.getElementById("newsText").textContent = text;
-
-  document.getElementById("result").style.display = "block";
 }
 
 function copyNews(){
 
-  const title =
-    document.getElementById("newsTitle").textContent;
-
   const text =
     document.getElementById("newsText").textContent;
 
-  navigator.clipboard.writeText(
-    title + "\n\n" + text
-  );
+  navigator.clipboard.writeText(text);
 
   alert("تم نسخ الخبر ✅");
 }
@@ -340,8 +345,11 @@ function clearNews(){
 
   document.getElementById("inputText").value = "";
 
+  document.getElementById("newsText").textContent = "";
+
   document.getElementById("result").style.display = "none";
 
+  document.getElementById("error").style.display = "none";
 }
 
 </script>
