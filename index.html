@@ -14,126 +14,142 @@
 body{
   margin:0;
   font-family:Arial,Tahoma,sans-serif;
-  background:#f3f4f6;
-  color:#111827;
+  background:#f1f5f9;
+  color:#0f172a;
 }
 
 header{
-  background:#111827;
+  background:#0f172a;
   color:white;
-  padding:22px 15px;
+  padding:25px 15px;
   text-align:center;
 }
 
 header h1{
   margin:0;
-  font-size:28px;
+  font-size:30px;
 }
 
 header p{
   margin:8px 0 0;
-  color:#d1d5db;
+  color:#cbd5e1;
 }
 
 .container{
-  max-width:700px;
+  max-width:750px;
   margin:25px auto;
   padding:0 15px;
 }
 
 .card{
   background:white;
-  border-radius:16px;
+  border-radius:18px;
   padding:20px;
-  box-shadow:0 4px 15px rgba(0,0,0,.08);
+  box-shadow:0 5px 20px rgba(0,0,0,.08);
 }
 
 label{
   display:block;
   font-weight:bold;
   margin-bottom:10px;
+  font-size:18px;
 }
 
 textarea{
   width:100%;
   min-height:180px;
   resize:vertical;
-  border:1px solid #d1d5db;
-  border-radius:12px;
+  border:1px solid #cbd5e1;
+  border-radius:14px;
   padding:15px;
   font-size:17px;
+  line-height:1.7;
   outline:none;
 }
 
 textarea:focus{
-  border-color:#111827;
+  border-color:#0f172a;
 }
 
-button{
-  width:100%;
-  border:0;
-  border-radius:12px;
-  padding:15px;
+.types{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
   margin-top:15px;
-  font-size:17px;
-  font-weight:bold;
+}
+
+.type{
+  border:1px solid #cbd5e1;
+  background:white;
+  color:#0f172a;
+  padding:12px;
+  border-radius:12px;
   cursor:pointer;
-  background:#111827;
+  font-size:15px;
+}
+
+.type.active{
+  background:#0f172a;
   color:white;
 }
 
-button:hover{
-  opacity:.9;
+.main{
+  width:100%;
+  border:0;
+  border-radius:13px;
+  padding:16px;
+  margin-top:15px;
+  font-size:18px;
+  font-weight:bold;
+  background:#0f172a;
+  color:white;
+  cursor:pointer;
 }
 
-.secondary{
-  background:#e5e7eb;
-  color:#111827;
+.main:hover{
+  opacity:.9;
 }
 
 .result{
   display:none;
-  margin-top:20px;
-  border-top:1px solid #e5e7eb;
+  margin-top:25px;
+  border-top:1px solid #e2e8f0;
   padding-top:20px;
 }
 
-.result h2{
+.box{
+  background:#f8fafc;
+  border-radius:13px;
+  padding:15px;
+  margin-top:10px;
+  line-height:1.9;
+}
+
+.box h3{
   margin-top:0;
 }
 
-.title{
-  background:#f9fafb;
-  border-radius:10px;
-  padding:14px;
-  font-size:20px;
-  font-weight:bold;
-  margin-bottom:15px;
-}
-
-.news{
-  background:#f9fafb;
-  border-radius:10px;
-  padding:15px;
-  line-height:1.9;
-  font-size:17px;
-  white-space:pre-line;
-}
-
 .actions{
-  display:flex;
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
   gap:10px;
+  margin-top:15px;
 }
 
-.actions button{
-  flex:1;
+.action{
+  border:0;
+  border-radius:12px;
+  padding:13px;
+  background:#e2e8f0;
+  color:#0f172a;
+  font-weight:bold;
+  cursor:pointer;
 }
 
 footer{
   text-align:center;
   padding:25px;
-  color:#6b7280;
-  font-size:14px;
+  color:#64748b;
 }
 </style>
 </head>
@@ -142,66 +158,113 @@ footer{
 
 <header>
   <h1>📰 صِغ الخبر</h1>
-  <p>حوّل معلوماتك إلى خبر مرتب بسهولة</p>
+  <p>حوّل معلوماتك إلى خبر جاهز للنشر</p>
 </header>
 
 <div class="container">
 
-  <div class="card">
+<div class="card">
 
-    <label>اكتب معلومات الخبر</label>
+<label>✍️ اكتب معلومات الخبر</label>
 
-    <textarea id="inputText"
-      placeholder="مثال:
-وقع حادث سير اليوم على طريق أجدابيا - بنغازي، دون تسجيل إصابات، ووصلت الجهات المختصة إلى المكان..."></textarea>
+<textarea id="inputText"
+placeholder="اكتب المعلومات كما هي، حتى لو كانت غير مرتبة...
 
-    <button onclick="createNews()">
-      ✨ صياغة الخبر
-    </button>
+مثال:
+حادث سير اليوم في أجدابيا، ما فيش إصابات، والجهات المختصة وصلت للمكان."></textarea>
 
-    <div class="result" id="result">
+<label style="margin-top:18px;">نوع الصياغة</label>
 
-      <h2>النتيجة</h2>
+<div class="types">
 
-      <div class="title" id="newsTitle"></div>
+<button class="type active" onclick="selectType(this,'خبر عادي')">
+📰 خبر عادي
+</button>
 
-      <div class="news" id="newsText"></div>
+<button class="type" onclick="selectType(this,'خبر عاجل')">
+🚨 عاجل
+</button>
 
-      <div class="actions">
-        <button class="secondary" onclick="copyNews()">
-          📋 نسخ
-        </button>
+<button class="type" onclick="selectType(this,'منشور فيسبوك')">
+📱 فيسبوك
+</button>
 
-        <button class="secondary" onclick="clearNews()">
-          🗑️ مسح
-        </button>
-      </div>
+<button class="type" onclick="selectType(this,'مختصر')">
+✂️ مختصر
+</button>
 
-    </div>
+</div>
 
-  </div>
+<button class="main" onclick="createNews()">
+✨ صياغة الخبر
+</button>
+
+<div class="result" id="result">
+
+<div class="box">
+<h3>📌 العنوان</h3>
+<div id="newsTitle"></div>
+</div>
+
+<div class="box">
+<h3>📰 نص الخبر</h3>
+<div id="newsText"></div>
+</div>
+
+<div class="actions">
+
+<button class="action" onclick="copyNews()">
+📋 نسخ الخبر
+</button>
+
+<button class="action" onclick="clearNews()">
+🗑️ مسح
+</button>
+
+</div>
+
+</div>
+
+</div>
 
 </div>
 
 <footer>
-  صِغ الخبر © 2026
+صِغ الخبر © 2026
 </footer>
 
 <script>
 
+let selectedType = "خبر عادي";
+
+function selectType(button,type){
+
+  selectedType = type;
+
+  document.querySelectorAll(".type").forEach(function(btn){
+    btn.classList.remove("active");
+  });
+
+  button.classList.add("active");
+}
+
 function createNews(){
 
-  const input = document.getElementById("inputText").value.trim();
+  const input =
+    document.getElementById("inputText").value.trim();
 
   if(!input){
     alert("اكتب معلومات الخبر أولاً");
     return;
   }
 
-  let title = "خبر عاجل";
+  let title = "تفاصيل جديدة حول الواقعة";
 
   if(input.includes("حادث")){
-    title = "حادث سير دون تسجيل إصابات";
+    title = "حادث سير في أجدابيا دون تسجيل إصابات";
+  }
+  else if(input.includes("حريق")){
+    title = "حريق يستدعي تدخل الجهات المختصة";
   }
   else if(input.includes("افتتاح")){
     title = "افتتاح جديد في المدينة";
@@ -209,38 +272,66 @@ function createNews(){
   else if(input.includes("اجتماع")){
     title = "اجتماع لمناقشة عدد من الملفات";
   }
-  else if(input.includes("حريق")){
-    title = "حريق يستدعي تدخل الجهات المختصة";
-  }
   else if(input.includes("ضبط")){
     title = "الجهات المختصة تضبط واقعة جديدة";
   }
-  else if(input.includes("طقس")){
-    title = "تطورات جديدة بشأن حالة الطقس";
-  }
-  else{
-    title = "تفاصيل جديدة حول الواقعة";
+  else if(input.includes("وفاة")){
+    title = "وفاة في حادث مؤسف";
   }
 
-  const news =
-    "أفادت المعلومات الواردة بخصوص الواقعة التالية:\n\n" +
-    input +
-    "\n\nوتأتي هذه التفاصيل ضمن متابعة مستجدات الأحداث.";
+  let text = "";
+
+  if(selectedType === "خبر عاجل"){
+
+    title = "🚨 عاجل | " + title;
+
+    text =
+      "أفادت المعلومات الأولية بوقوع الواقعة التالية:\n\n" +
+      input;
+
+  }
+
+  else if(selectedType === "منشور فيسبوك"){
+
+    text =
+      "📰 " + title + "\n\n" +
+      input +
+      "\n\n#أجدابيا #أخبار_أجدابيا";
+
+  }
+
+  else if(selectedType === "مختصر"){
+
+    text = input;
+
+  }
+
+  else{
+
+    text =
+      "أفادت المعلومات الواردة بخصوص الواقعة التالية:\n\n" +
+      input +
+      "\n\nوتأتي هذه التفاصيل في إطار متابعة مستجدات الأحداث.";
+
+  }
 
   document.getElementById("newsTitle").textContent = title;
-  document.getElementById("newsText").textContent = news;
+  document.getElementById("newsText").textContent = text;
 
   document.getElementById("result").style.display = "block";
 }
 
 function copyNews(){
 
-  const title = document.getElementById("newsTitle").textContent;
-  const news = document.getElementById("newsText").textContent;
+  const title =
+    document.getElementById("newsTitle").textContent;
 
-  const text = title + "\n\n" + news;
+  const text =
+    document.getElementById("newsText").textContent;
 
-  navigator.clipboard.writeText(text);
+  navigator.clipboard.writeText(
+    title + "\n\n" + text
+  );
 
   alert("تم نسخ الخبر ✅");
 }
@@ -248,6 +339,7 @@ function copyNews(){
 function clearNews(){
 
   document.getElementById("inputText").value = "";
+
   document.getElementById("result").style.display = "none";
 
 }
