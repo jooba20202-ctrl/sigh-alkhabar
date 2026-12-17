@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>صِغ الخبر</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:Arial,Tahoma,sans-serif;
+  background:#f3f4f6;
+  color:#111827;
+}
+
+header{
+  background:#111827;
+  color:white;
+  padding:22px 15px;
+  text-align:center;
+}
+
+header h1{
+  margin:0;
+  font-size:28px;
+}
+
+header p{
+  margin:8px 0 0;
+  color:#d1d5db;
+}
+
+.container{
+  max-width:700px;
+  margin:25px auto;
+  padding:0 15px;
+}
+
+.card{
+  background:white;
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 4px 15px rgba(0,0,0,.08);
+}
+
+label{
+  display:block;
+  font-weight:bold;
+  margin-bottom:10px;
+}
+
+textarea{
+  width:100%;
+  min-height:180px;
+  resize:vertical;
+  border:1px solid #d1d5db;
+  border-radius:12px;
+  padding:15px;
+  font-size:17px;
+  outline:none;
+}
+
+textarea:focus{
+  border-color:#111827;
+}
+
+button{
+  width:100%;
+  border:0;
+  border-radius:12px;
+  padding:15px;
+  margin-top:15px;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+  background:#111827;
+  color:white;
+}
+
+button:hover{
+  opacity:.9;
+}
+
+.secondary{
+  background:#e5e7eb;
+  color:#111827;
+}
+
+.result{
+  display:none;
+  margin-top:20px;
+  border-top:1px solid #e5e7eb;
+  padding-top:20px;
+}
+
+.result h2{
+  margin-top:0;
+}
+
+.title{
+  background:#f9fafb;
+  border-radius:10px;
+  padding:14px;
+  font-size:20px;
+  font-weight:bold;
+  margin-bottom:15px;
+}
+
+.news{
+  background:#f9fafb;
+  border-radius:10px;
+  padding:15px;
+  line-height:1.9;
+  font-size:17px;
+  white-space:pre-line;
+}
+
+.actions{
+  display:flex;
+  gap:10px;
+}
+
+.actions button{
+  flex:1;
+}
+
+footer{
+  text-align:center;
+  padding:25px;
+  color:#6b7280;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📰 صِغ الخبر</h1>
+  <p>حوّل معلوماتك إلى خبر مرتب بسهولة</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+
+    <label>اكتب معلومات الخبر</label>
+
+    <textarea id="inputText"
+      placeholder="مثال:
+وقع حادث سير اليوم على طريق أجدابيا - بنغازي، دون تسجيل إصابات، ووصلت الجهات المختصة إلى المكان..."></textarea>
+
+    <button onclick="createNews()">
+      ✨ صياغة الخبر
+    </button>
+
+    <div class="result" id="result">
+
+      <h2>النتيجة</h2>
+
+      <div class="title" id="newsTitle"></div>
+
+      <div class="news" id="newsText"></div>
+
+      <div class="actions">
+        <button class="secondary" onclick="copyNews()">
+          📋 نسخ
+        </button>
+
+        <button class="secondary" onclick="clearNews()">
+          🗑️ مسح
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<footer>
+  صِغ الخبر © 2026
+</footer>
+
+<script>
+
+function createNews(){
+
+  const input = document.getElementById("inputText").value.trim();
+
+  if(!input){
+    alert("اكتب معلومات الخبر أولاً");
+    return;
+  }
+
+  let title = "خبر عاجل";
+
+  if(input.includes("حادث")){
+    title = "حادث سير دون تسجيل إصابات";
+  }
+  else if(input.includes("افتتاح")){
+    title = "افتتاح جديد في المدينة";
+  }
+  else if(input.includes("اجتماع")){
+    title = "اجتماع لمناقشة عدد من الملفات";
+  }
+  else if(input.includes("حريق")){
+    title = "حريق يستدعي تدخل الجهات المختصة";
+  }
+  else if(input.includes("ضبط")){
+    title = "الجهات المختصة تضبط واقعة جديدة";
+  }
+  else if(input.includes("طقس")){
+    title = "تطورات جديدة بشأن حالة الطقس";
+  }
+  else{
+    title = "تفاصيل جديدة حول الواقعة";
+  }
+
+  const news =
+    "أفادت المعلومات الواردة بخصوص الواقعة التالية:\n\n" +
+    input +
+    "\n\nوتأتي هذه التفاصيل ضمن متابعة مستجدات الأحداث.";
+
+  document.getElementById("newsTitle").textContent = title;
+  document.getElementById("newsText").textContent = news;
+
+  document.getElementById("result").style.display = "block";
+}
+
+function copyNews(){
+
+  const title = document.getElementById("newsTitle").textContent;
+  const news = document.getElementById("newsText").textContent;
+
+  const text = title + "\n\n" + news;
+
+  navigator.clipboard.writeText(text);
+
+  alert("تم نسخ الخبر ✅");
+}
+
+function clearNews(){
+
+  document.getElementById("inputText").value = "";
+  document.getElementById("result").style.display = "none";
+
+}
+
+</script>
+
+</body>
+</html>
